@@ -1,0 +1,52 @@
+# Compiled objects
+*.o
+*.obj
+
+# Final binary
+opdump
+
+# NASM listing files
+*.lst
+
+# NASM preprocessor output
+*.asm.pp
+
+# Debug symbols
+*.dwarf
+*.dSYM/
+
+# Core dumps
+core
+core.*
+vgcore.*
+
+# Valgrind output
+valgrind-out.txt
+
+# GDB history
+.gdb_history
+.gdbinit.local
+
+# Test binaries (compiled locally)
+tests/*.bin
+tests/*.o
+tests/out/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.#*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+build/
+dist/
+
+# Logs
+*.log
