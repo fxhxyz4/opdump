@@ -1,7 +1,7 @@
 ## ELF:
 ```bash
 ┌─────────────┐
-│ ELF header  │  ← file metadata   
+│  ELF header │  ← file metadata   
 ├─────────────┤
 │   .text     │  ← machine code                   
 ├─────────────┤
@@ -31,4 +31,60 @@
 ; 60      2     e_shentsize
 ; 62      2     e_shnum                     
 ; 63      2     e_shstrndx
+```
+
+## Basic instructions
+mov -> copy
+add -> rax + 5
+sub -> rax - 1
+cmp -> compare
+jmp -> jump to ...
+call 
+ret -> back to ...
+
+## Регистры
+rax, rbx, rcx, rdx,
+rsi, rdi,
+rsp, rbp,
+r8, r9, r10, r11, r12, r13, r14, r15
+
+rax — аккумулятор
+результат операций
+return value функций
+syscall номер
+mov rax, 60   ; exit syscall
+rbx — “сохраняемый” регистр
+часто используется как база
+должен сохраняться функциями
+rcx — счётчик
+циклы
+shift операции
+syscall arg 4
+rdx — данные / 3-й аргумент
+3-й аргумент функций
+расширение операций
+rsi — source index
+2-й аргумент syscall
+source pointer
+mov rsi, buffer
+rdi — destination index
+1-й аргумент syscall
+destination pointer
+mov rdi, 1   ; stdout
+rsp — stack pointer
+указывает на вершину стека
+нельзя просто так ломать
+rbp — base pointer
+“якорь” стека (функции)
+используется для дебага
+
+## Scripts
+build obj:
+```bash
+$ rm -f build/main.o && nasm -f elf64 ./src/main.asm -o ./build/main.o
+```
+
+create execution:
+```bash
+$ ld -o opdump build/main.o && ./opdump   
 ```
