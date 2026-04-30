@@ -19,8 +19,13 @@
 ;  linux    : Arch x86-64
 ; =============================================================================
 
+%include "src/include/constants.inc"
+%include "src/elf.asm"
+
 section .rodata
-   banner db \
+    linebreak equ 0x0a
+
+    banner db \
         '                                                     ', 0x0a, \
         '                                                     ', 0x0a, \
         ' ██████╗ ██████╗ ██████╗ ██╗   ██╗███╗   ███╗██████╗ ', 0x0a, \
@@ -33,62 +38,83 @@ section .rodata
         '                                                     ', 0x0a, 0x0a
     banner_len equ $ - banner
 
-section .data
     ; info
-    issue_msg        db 'Report a bug: https://github.com/fxhxyz4/opdump/issues/new', 0x0a
+    issue_msg        db 'Report a bug: https://github.com/fxhxyz4/opdump/issues/new', linebreak
     issue_msg_len    equ $ - issue_msg
 
-    usage_msg        db 'Usage: opdump <binary>', 0x0a
-    usage_msg_len    equ $ - usage_msg
-
     ; errors
-    err_file_msg     db 'Error: cannot open file', 0x0a
+    err_file_msg     db 'Error: cannot open file', linebreak
     err_file_len     equ $ - err_file_msg
 
-    err_elf_msg      db 'Error: not a valid ELF64 binary', 0x0a
+    err_elf_msg      db 'Error: not a valid ELF64 binary', linebreak
     err_elf_len      equ $ - err_elf_msg
 
-    err_arch_msg     db 'Error: unsupported architecture (x86-64 only)', 0x0a
+    err_arch_msg     db 'Error: unsupported architecture (x86-64 only)', linebreak
     err_arch_len     equ $ - err_arch_msg
 
-    err_text_msg     db 'Error: .text section not found', 0x0a
+    err_text_msg     db 'Error: .text section not found', linebreak
     err_text_len     equ $ - err_text_msg
 
-    err_read_msg     db 'Error: failed to read binary', 0x0a
+    err_read_msg     db 'Error: failed to read binary', linebreak
     err_read_len     equ $ - err_read_msg
 
+    reg_names:
+        dq rax_name
+        dq rcx_name
+        dq rdx_name
+        dq rbx_name
+        dq rsp_name
+        dq rbp_name
+        dq rsi_name
+        dq rdi_name
+
+    rax_name db "rax", 0
+    rcx_name db "rcx", 0
+    rdx_name db "rdx", 0
+    rbx_name db "rbx", 0
+    rsp_name db "rsp", 0
+    rbp_name db "rbp", 0
+    rsi_name db "rsi", 0
+    rdi_name db "rdi", 0
+
 section .bss
-    fd resd 1
-    elf_header resb 64
     buf resb 4096
+    fd resq 1
+
+    cur_offset resq 1
+    inc_decode_count resq 1
 
 section .text
 	global _start
 
 _start:
-    mov rax, 1
+    call print_banner
+
+    mov rax, [rsp]
+    cmp rax, 2
+    jl .no_args
+    mov rdi, [rsp+16]
+    
+    call load_elf
+    jmp exit
+
+.no_args:
+    mov rax, SYS_WRITE
     mov rdi, 1
+    mov rsi, err_file_msg
+    mov rdx, err_file_len
+    syscall
+    jmp exit
+
+print_banner:
+    mov rax, SYS_WRITE
+    mov rdi, STDOUT
     mov rsi, banner
     mov rdx, banner_len
     syscall
+    ret
 
-    ; [rsp] = argc, [rsp+8] = argv[0], [rsp+16] = argv[1]
-    mov rax, [rsp]
-    cmp rax, 2
-    jl .usage
-
-    mov rdi, [rsp+16]
-    jmp .exit
-
-.usage:
-    mov rax, 1
-    mov rdi, 2           
-    mov rsi, usage_msg
-    mov rdx, usage_msg_len
-    syscall
-    jmp .exit
-
-.exit:
-    mov rax, 60        
+exit:
+    mov rax, SYS_EXIT
     xor rdi, rdi
     syscall
