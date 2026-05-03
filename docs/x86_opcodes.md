@@ -81,10 +81,7 @@ rbp — base pointer
 ## Scripts
 build obj:
 ```bash
-$ rm -f build/main.o && nasm -f elf64 ./src/main.asm -o ./build/main.o
-```
+$ rm -f build/main.o && rm -f build/elf.o && nasm -f elf64 ./src/main.asm -o ./build/main.o && nasm -f elf64 ./src/elf/elf.asm -o ./build/elf.o
 
-create execution:
-```bash
-$ ld -o opdump build/main.o && ./opdump   
+ld main.o elf.o -o opdump
 ```
