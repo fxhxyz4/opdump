@@ -85,3 +85,25 @@ $ rm -f build/main.o && rm -f build/elf.o && nasm -f elf64 ./src/main.asm -o ./b
 
 ld main.o elf.o -o opdump
 ```
+
+
+1 байт = 8 біт
+
+тому:
+resb 1 = 1 байт  =  8 біт
+resw 1 = 2 байти = 16 біт
+resd 1 = 4 байти = 32 біт
+resq 1 = 8 байт  = 64 біт
+Звідси і назви регістрів x86:
+AL        = 8  біт = 1 байт
+AX        = 16 біт = 2 байти
+EAX       = 32 біт = 4 байти
+RAX       = 64 біт = 8 байт
+
+І директиви db/dw/dd/dq теж звідси:
+db = define byte  = 1 байт
+dw = define word  = 2 байти
+dd = define dword = 4 байти
+dq = define qword = 8 байт
+
+equ - визначення константи
